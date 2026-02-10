@@ -33,6 +33,26 @@
         .highlight { background-color: rgba(253, 224, 71, 0.3); padding: 0 4px; border-radius: 4px; }
         .dark .highlight { background-color: rgba(253, 224, 71, 0.2); }
         
+        .slide-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: #1e3a8a;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 2px solid white;
+        }
+        .dark .slide-indicator {
+            background-color: #3b82f6;
+            border-color: #1e293b;
+            color: #0f172a;
+        }
+
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -52,8 +72,8 @@
         </div>
 
         <!-- Timer & Controls -->
-        <div class="flex items-center gap-4">
-            <div id="timer-display" class="font-mono text-xl font-bold text-slip-blue dark:text-blue-400 w-20 text-center">00:00</div>
+        <div class="flex items-center gap-2 sm:gap-4">
+            <div id="timer-display" class="font-mono text-xl font-bold text-slip-blue dark:text-blue-400 w-16 sm:w-20 text-center">00:00</div>
             <button onclick="toggleTimer()" id="timer-btn" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" title="Démarrer/Pause">
                 <i data-lucide="play" class="w-5 h-5"></i>
             </button>
@@ -61,10 +81,10 @@
                 <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
             </button>
             
-            <div class="h-6 w-px bg-slate-300 dark:bg-slate-600 mx-2"></div>
+            <div class="h-6 w-px bg-slate-300 dark:bg-slate-600 mx-1 sm:mx-2"></div>
 
-            <button onclick="adjustFontSize(-1)" class="p-2 text-sm font-bold">A-</button>
-            <button onclick="adjustFontSize(1)" class="p-2 text-lg font-bold">A+</button>
+            <button onclick="adjustFontSize(-1)" class="hidden sm:block p-2 text-sm font-bold">A-</button>
+            <button onclick="adjustFontSize(1)" class="hidden sm:block p-2 text-lg font-bold">A+</button>
             
             <button onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors ml-2">
                 <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
@@ -76,8 +96,8 @@
     <!-- Main Content Layout -->
     <div class="pt-24 pb-20 px-4 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-        <!-- Sidebar Navigation (Sticky) -->
-        <nav class="hidden lg:block lg:col-span-3 sticky top-24 h-[calc(100vh-8rem)] overflow-y-auto pr-4">
+        <!-- Sidebar Navigation (Sticky - Hidden on Mobile) -->
+        <nav class="hidden lg:block lg:col-span-2 sticky top-24 h-[calc(100vh-8rem)] overflow-y-auto pr-2">
             <ul class="space-y-3 text-sm font-medium text-slate-500 dark:text-slate-400">
                 <li><a href="#intro" class="nav-link block p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-l-4 border-transparent hover:border-slip-blue">Introduction</a></li>
                 <li><a href="#part1" class="nav-link block p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-l-4 border-transparent hover:border-slip-blue">Partie 1: Constat</a></li>
@@ -89,276 +109,420 @@
         </nav>
 
         <!-- Script Area -->
-        <main id="script-container" class="lg:col-span-9 space-y-12">
+        <main id="script-container" class="lg:col-span-10 space-y-12">
 
             <!-- INTRO -->
-            <section id="intro" class="prompter-card bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden group">
+            <section id="intro" class="prompter-card bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden group">
                 <div class="absolute top-0 left-0 w-2 h-full bg-slip-blue"></div>
                 
+                <!-- Header Section -->
                 <div class="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
                     <div>
-                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Introduction : Contexte et Mandat</h2>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Introduction</h2>
                         <span class="inline-flex items-center gap-1 mt-1 text-slate-500 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 1 min 30</span>
                     </div>
-                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center">
+                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center hidden sm:block">
                         <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Slides</p>
                         <p class="text-xl font-bold text-slip-blue dark:text-blue-400">1 & 2</p>
                     </div>
                 </div>
 
-                <div class="script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
-                    <p class="mb-4">
-                        "Bonjour à tous. Le sujet qui nous rassemble aujourd'hui concerne une marque emblématique du paysage textile français : <span class="highlight font-semibold">Le Slip Français</span>. Fondée en 2011 par Guillaume Gibault, cette marque a réussi un pari fou : vendre des sous-vêtements 100% fabriqués en France, à un prix premium, face à la concurrence déloyale de la fast-fashion.
-                    </p>
-                    <p class="mb-4">
-                        Leur réussite repose sur trois piliers historiques :
-                    </p>
-                    <ul class="list-none space-y-2 mb-4 ml-4 pl-4 border-l-2 border-slate-200 dark:border-slate-600">
-                        <li>🔵 <span class="font-bold">Le Made in France :</span> Un engagement local fort contre la délocalisation.</li>
-                        <li>⚪ <span class="font-bold">Le Storytelling :</span> Un ton décalé, humoristique, qui a cassé les codes du secteur.</li>
-                        <li>🔴 <span class="font-bold">L'Agilité Digitale :</span> Ils ont été pionniers sur les réseaux sociaux.</li>
-                    </ul>
-                    <p class="mb-4">
-                        Aujourd'hui, nous nous positionnons comme l'agence mandatée pour structurer cette présence. Car si la marque possède déjà un univers fort et une grosse communauté, elle fait face à un essoufflement. Notre mission n'est pas de créer une présence, mais de la professionnaliser pour transformer la notoriété en business. <span class="highlight">Comment réveiller ce géant ?</span> C'est tout l'objet de notre présentation."
-                    </p>
+                <!-- Content Grid -->
+                <div class="flex flex-col xl:flex-row gap-8">
+                    <!-- Script Text -->
+                    <div class="flex-1 script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 1 (TITRE)</span>
+                        </div>
+                        <p class="mb-4">
+                            "Bonjour à tous. Le sujet qui nous rassemble aujourd'hui concerne une marque emblématique du paysage textile français : <span class="highlight font-semibold">Le Slip Français</span>. Fondée en 2011 par Guillaume Gibault, cette marque a réussi un pari fou : vendre des sous-vêtements 100% fabriqués en France, à un prix premium, face à la concurrence déloyale de la fast-fashion.
+                        </p>
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 2 (ADN)</span>
+                        </div>
+                        <p class="mb-4">
+                            Leur réussite repose sur trois piliers historiques :
+                        </p>
+                        <ul class="list-none space-y-2 mb-4 ml-4 pl-4 border-l-2 border-slate-200 dark:border-slate-600">
+                            <li>🔵 <span class="font-bold">Le Made in France :</span> Un engagement local fort contre la délocalisation.</li>
+                            <li>⚪ <span class="font-bold">Le Storytelling :</span> Un ton décalé, humoristique, qui a cassé les codes du secteur.</li>
+                            <li>🔴 <span class="font-bold">L'Agilité Digitale :</span> Ils ont été pionniers sur les réseaux sociaux.</li>
+                        </ul>
+                        <p class="mb-4">
+                            Aujourd'hui, nous nous positionnons comme l'agence mandatée pour structurer cette présence. Car si la marque possède déjà un univers fort et une grosse communauté, elle fait face à un essoufflement. Notre mission n'est pas de créer une présence, mais de la professionnaliser pour transformer la notoriété en business. <span class="highlight">Comment réveiller ce géant ?</span> C'est tout l'objet de notre présentation."
+                        </p>
+                    </div>
+
+                    <!-- Slide Previews -->
+                    <div class="w-full xl:w-1/3 flex flex-col sm:flex-row xl:flex-col gap-4">
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/ZnnSn1bB/Diapo-Slip-franc-ais-page-0001.jpg" alt="Slide 1" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 1</span>
+                        </div>
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/wMrdm0Mq/Diapo-Slip-franc-ais-page-0002.jpg" alt="Slide 2" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 2</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 
             <!-- PARTIE 1 -->
-            <section id="part1" class="prompter-card bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
+            <section id="part1" class="prompter-card bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-2 h-full bg-slate-400"></div>
                 
                 <div class="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
                     <div>
-                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 1 : Le Constat (Audit)</h2>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 1 : Le Constat</h2>
                         <span class="inline-flex items-center gap-1 mt-1 text-slate-500 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 2 min 30</span>
                     </div>
-                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center">
+                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center hidden sm:block">
                         <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Slide</p>
                         <p class="text-xl font-bold text-slip-blue dark:text-blue-400">3</p>
                     </div>
                 </div>
 
-                <div class="script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
-                    <p class="mb-4">
-                        "Commençons par l'analyse de l'existant. Nous avons audité l'écosystème digital de la marque et le constat est sans appel : nous faisons face au paradoxe du <span class="font-bold text-red-600 dark:text-red-400">"Géant Endormi"</span>.
-                    </p>
-                    
-                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-slate-100 dark:border-slate-700 mb-4">
-                        <p class="mb-2"><strong class="text-slip-blue dark:text-blue-400">Premier point : L'analyse des chiffres.</strong> Le Slip Français domine en volume avec 136 000 abonnés sur Instagram. Cependant, l'engagement est dramatiquement bas : <span class="text-2xl font-bold text-red-500">0,06 %</span>. Pour vous donner un ordre d'idée, un compte est considéré comme 'bon' au-dessus de 1%. Nous en sommes très loin.</p>
-                        <p class="text-sm italic text-slate-500 mb-2">Comparatif concurrence :</p>
-                        <ul class="text-sm list-disc ml-5 space-y-1 text-slate-600 dark:text-slate-400">
-                            <li><strong>Garçon Français :</strong> 1,15 % engagement.</li>
-                            <li><strong>Eminence :</strong> 1,15 % également.</li>
-                        </ul>
-                        <p class="mt-2 text-sm font-semibold">Cela prouve que notre audience est présente, mais passive. Nous avons perdu la conversation.</p>
+                <div class="flex flex-col xl:flex-row gap-8">
+                    <div class="flex-1 script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 3 (DIAGNOSTIC)</span>
+                        </div>
+                        <p class="mb-4">
+                            "Commençons par l'analyse de l'existant. Nous avons audité l'écosystème digital de la marque et le constat est sans appel : nous faisons face au paradoxe du <span class="font-bold text-red-600 dark:text-red-400">"Géant Endormi"</span>.
+                        </p>
+                        
+                        <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-slate-100 dark:border-slate-700 mb-4">
+                            <p class="mb-2"><strong class="text-slip-blue dark:text-blue-400">Premier point : L'analyse des chiffres.</strong> Le Slip Français domine en volume avec 136 000 abonnés sur Instagram. Cependant, l'engagement est dramatiquement bas : <span class="text-2xl font-bold text-red-500">0,06 %</span>. Pour vous donner un ordre d'idée, un compte est considéré comme 'bon' au-dessus de 1%. Nous en sommes très loin.</p>
+                            <p class="text-sm italic text-slate-500 mb-2">Comparatif concurrence :</p>
+                            <ul class="text-sm list-disc ml-5 space-y-1 text-slate-600 dark:text-slate-400">
+                                <li><strong>Garçon Français :</strong> 1,15 % engagement.</li>
+                                <li><strong>Eminence :</strong> 1,15 % également.</li>
+                            </ul>
+                            <p class="mt-2 text-sm font-semibold">Cela prouve que notre audience est présente, mais passive. Nous avons perdu la conversation.</p>
+                        </div>
+
+                        <p class="mb-4">
+                            <strong class="text-slip-blue dark:text-blue-400">Deuxième point : L'analyse des plateformes.</strong> Sur Instagram, la structure est bonne (Lien Linktree optimisé), mais le contenu génère peu d'interactions (76 likes moyenne/post). Sur TikTok, c'est encore plus flagrant : le compte existe, le taux d'engagement potentiel est excellent (2,50%), mais la régularité est inexistante. La dernière vidéo remonte à novembre 2024. C'est une opportunité manquée de toucher les jeunes.
+                        </p>
+                        <p class="mb-2 font-bold bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded border-l-4 border-yellow-400">
+                            Conclusion de l'audit : Le Slip Français gagne en notoriété, mais perd en proximité. Le public s'est lassé d'un discours banalisé. Il faut réinjecter de la vie.
+                        </p>
                     </div>
 
-                    <p class="mb-4">
-                        <strong class="text-slip-blue dark:text-blue-400">Deuxième point : L'analyse des plateformes.</strong> Sur Instagram, la structure est bonne (Lien Linktree optimisé), mais le contenu génère peu d'interactions (76 likes moyenne/post). Sur TikTok, c'est encore plus flagrant : le compte existe, le taux d'engagement potentiel est excellent (2,50%), mais la régularité est inexistante. La dernière vidéo remonte à novembre 2024. C'est une opportunité manquée de toucher les jeunes.
-                    </p>
-                    <p class="mb-2 font-bold bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded border-l-4 border-yellow-400">
-                        Conclusion de l'audit : Le Slip Français gagne en notoriété, mais perd en proximité. Le public s'est lassé d'un discours banalisé. Il faut réinjecter de la vie.
-                    </p>
+                    <!-- Slide Preview -->
+                    <div class="w-full xl:w-1/3 flex flex-col gap-4">
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/cCCSCVxt/Diapo-Slip-franc-ais-page-0003.jpg" alt="Slide 3" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 3</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 
             <!-- PARTIE 2 -->
-            <section id="part2" class="prompter-card bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
+            <section id="part2" class="prompter-card bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-2 h-full bg-slip-blue"></div>
 
                 <div class="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
                     <div>
-                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 2 : Stratégie & Identité</h2>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 2 : Stratégie</h2>
                         <span class="inline-flex items-center gap-1 mt-1 text-slate-500 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 1 min 30</span>
                     </div>
-                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center">
+                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center hidden sm:block">
                         <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Slides</p>
                         <p class="text-xl font-bold text-slip-blue dark:text-blue-400">4, 6, 7</p>
                     </div>
                 </div>
 
-                <div class="script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
-                    <p class="mb-4">
-                        "Face à ce constat, nous avons établi une stratégie claire avec des objectifs SMART à 3 mois :"
-                    </p>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                        <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded border border-blue-100 dark:border-blue-800">
-                            <h4 class="font-bold text-blue-700 dark:text-blue-400">Notoriété</h4>
-                            <p class="text-sm">+15% d'impressions (Cible 18-35 ans).</p>
+                <div class="flex flex-col xl:flex-row gap-8">
+                    <div class="flex-1 script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 4 (OBJECTIFS)</span>
                         </div>
-                        <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded border border-blue-100 dark:border-blue-800">
-                            <h4 class="font-bold text-blue-700 dark:text-blue-400">Engagement</h4>
-                            <p class="text-sm">+0,5 pt. Réduire dépendance Ads.</p>
+                        <p class="mb-4">
+                            "Face à ce constat, nous avons établi une stratégie claire avec des objectifs SMART à 3 mois :"
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded border border-blue-100 dark:border-blue-800">
+                                <h4 class="font-bold text-blue-700 dark:text-blue-400">Notoriété</h4>
+                                <p class="text-sm">+15% d'impressions (Cible 18-35 ans).</p>
+                            </div>
+                            <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded border border-blue-100 dark:border-blue-800">
+                                <h4 class="font-bold text-blue-700 dark:text-blue-400">Engagement</h4>
+                                <p class="text-sm">+0,5 pt. Réduire dépendance Ads.</p>
+                            </div>
+                            <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded border border-blue-100 dark:border-blue-800">
+                                <h4 class="font-bold text-blue-700 dark:text-blue-400">Conversion</h4>
+                                <p class="text-sm">+10% de trafic vers e-commerce.</p>
+                            </div>
                         </div>
-                        <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded border border-blue-100 dark:border-blue-800">
-                            <h4 class="font-bold text-blue-700 dark:text-blue-400">Conversion</h4>
-                            <p class="text-sm">+10% de trafic vers e-commerce.</p>
+
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 6 (DA)</span>
                         </div>
+                        <p class="mb-4">
+                            Pour atteindre ces chiffres, nous faisons évoluer la DA vers le concept du <span class="highlight font-bold">"Patriote Moderne"</span>.
+                        </p>
+                        <ul class="list-none space-y-3 mb-4">
+                            <li class="flex gap-2">
+                                <span class="font-bold text-slate-900 dark:text-white min-w-[100px]">Sur le fond :</span>
+                                <span>On bannit le jargon. Tutoiement, émojis, autodérision. Mantra : "Sérieux dans la fabrication, pas sérieux dans le ton".</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="font-bold text-slate-900 dark:text-white min-w-[100px]">Sur la forme :</span>
+                                <span>Bleu-Blanc-Rouge esthétique, pas kitsch.</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="font-bold text-slate-900 dark:text-white min-w-[100px]">Incarnation :</span>
+                                <span>Founder Generated Content. Guillaume Gibault doit mouiller le maillot face caméra.</span>
+                            </li>
+                        </ul>
+                        
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 7 (PLATEFORMES)</span>
+                        </div>
+                        <p>
+                            Enfin, on spécialise nos plateformes : <strong>Instagram = Vitrine</strong> (Beau & Achat), <strong>TikTok = Laboratoire</strong> (Humour & Viralité).
+                        </p>
                     </div>
 
-                    <p class="mb-4">
-                        Pour atteindre ces chiffres, nous faisons évoluer la DA vers le concept du <span class="highlight font-bold">"Patriote Moderne"</span>.
-                    </p>
-                    <ul class="list-none space-y-3 mb-4">
-                        <li class="flex gap-2">
-                            <span class="font-bold text-slate-900 dark:text-white min-w-[100px]">Sur le fond :</span>
-                            <span>On bannit le jargon. Tutoiement, émojis, autodérision. Mantra : "Sérieux dans la fabrication, pas sérieux dans le ton".</span>
-                        </li>
-                        <li class="flex gap-2">
-                            <span class="font-bold text-slate-900 dark:text-white min-w-[100px]">Sur la forme :</span>
-                            <span>Bleu-Blanc-Rouge esthétique, pas kitsch.</span>
-                        </li>
-                        <li class="flex gap-2">
-                            <span class="font-bold text-slate-900 dark:text-white min-w-[100px]">Incarnation :</span>
-                            <span>Founder Generated Content. Guillaume Gibault doit mouiller le maillot face caméra.</span>
-                        </li>
-                    </ul>
-                    <p>
-                        Enfin, on spécialise nos plateformes : <strong>Instagram = Vitrine</strong> (Beau & Achat), <strong>TikTok = Laboratoire</strong> (Humour & Viralité).
-                    </p>
+                    <!-- Slide Previews -->
+                    <div class="w-full xl:w-1/3 flex flex-col sm:flex-row xl:flex-col gap-4">
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/wMrdm0M6/Diapo-Slip-franc-ais-page-0004.jpg" alt="Slide 4" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 4</span>
+                        </div>
+                         <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/d3fKy43D/Diapo-Slip-franc-ais-page-0006.jpg" alt="Slide 6" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 6</span>
+                        </div>
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/cCzNnXCC/Diapo-Slip-franc-ais-page-0007.jpg" alt="Slide 7" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 7</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 
             <!-- PARTIE 3 -->
-            <section id="part3" class="prompter-card bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
+            <section id="part3" class="prompter-card bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-2 h-full bg-slate-400"></div>
 
                 <div class="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
                     <div>
-                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 3 : Contenu (4 Piliers)</h2>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 3 : Contenu</h2>
                         <span class="inline-flex items-center gap-1 mt-1 text-slate-500 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 2 min</span>
                     </div>
-                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center">
+                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center hidden sm:block">
                         <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Slides</p>
                         <p class="text-xl font-bold text-slip-blue dark:text-blue-400">5 & 9</p>
                     </div>
                 </div>
 
-                <div class="script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
-                    <p class="mb-4">"Pour nourrir ces plateformes, 4 piliers éditoriaux précis :"</p>
-                    
-                    <div class="space-y-4">
-                        <div class="flex gap-4">
-                            <div class="font-bold text-2xl text-slate-300">1</div>
-                            <div>
-                                <h4 class="font-bold text-slip-blue dark:text-blue-400">Savoir-Faire & Transparence (Réassurance)</h4>
-                                <p class="text-sm">Arme anti-fast fashion. Vidéos ASMR bruits ciseaux/machines. Montrer le "vrai" prix.</p>
+                <div class="flex flex-col xl:flex-row gap-8">
+                    <div class="flex-1 script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 5 (PILIERS)</span>
+                        </div>
+                        <p class="mb-4">"Pour nourrir ces plateformes, 4 piliers éditoriaux précis :"</p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex gap-4">
+                                <div class="font-bold text-2xl text-slate-300">1</div>
+                                <div>
+                                    <h4 class="font-bold text-slip-blue dark:text-blue-400">Savoir-Faire & Transparence (Réassurance)</h4>
+                                    <p class="text-sm">Arme anti-fast fashion. Vidéos ASMR bruits ciseaux/machines. Montrer le "vrai" prix.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="font-bold text-2xl text-slate-300">2</div>
+                                <div>
+                                    <h4 class="font-bold text-slip-blue dark:text-blue-400">Produit & Usage (Vente)</h4>
+                                    <p class="text-sm">Lever les freins. Vidéos "Crash Test" (tirer sur l'élastique) et guides de tailles drôles ("Après raclette = L").</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="font-bold text-2xl text-slate-300">3</div>
+                                <div>
+                                    <h4 class="font-bold text-slip-blue dark:text-blue-400">Innovation & Engagement (Éducation)</h4>
+                                    <p class="text-sm">Co-création. Sondages en story pour choix motifs. Impliquer la communauté.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="font-bold text-2xl text-slate-300">4</div>
+                                <div>
+                                    <h4 class="font-bold text-slip-blue dark:text-blue-400">Divertissement & Humour (Viralité)</h4>
+                                    <p class="text-sm">Newsjacking (actu/météo) et mèmes avec Poupette le chat.</p>
+                                </div>
                             </div>
                         </div>
-                        <div class="flex gap-4">
-                            <div class="font-bold text-2xl text-slate-300">2</div>
-                            <div>
-                                <h4 class="font-bold text-slip-blue dark:text-blue-400">Produit & Usage (Vente)</h4>
-                                <p class="text-sm">Lever les freins. Vidéos "Crash Test" (tirer sur l'élastique) et guides de tailles drôles ("Après raclette = L").</p>
-                            </div>
+
+                        <div class="mb-4 mt-6">
+                            <span class="slide-indicator">➡️ SLIDE 9 (FOCUS CRÉA)</span>
                         </div>
-                        <div class="flex gap-4">
-                            <div class="font-bold text-2xl text-slate-300">3</div>
-                            <div>
-                                <h4 class="font-bold text-slip-blue dark:text-blue-400">Innovation & Engagement (Éducation)</h4>
-                                <p class="text-sm">Co-création. Sondages en story pour choix motifs. Impliquer la communauté.</p>
-                            </div>
+                        <p class="mt-4 italic border-t border-slate-100 dark:border-slate-700 pt-2">
+                            Visuellement : Équilibre Photos léchées (mode) / Reels imparfaits (authenticité).
+                        </p>
+                    </div>
+
+                    <!-- Slide Previews -->
+                    <div class="w-full xl:w-1/3 flex flex-col sm:flex-row xl:flex-col gap-4">
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/D0NKXB0Z/Diapo-Slip-franc-ais-page-0005.jpg" alt="Slide 5" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 5</span>
                         </div>
-                        <div class="flex gap-4">
-                            <div class="font-bold text-2xl text-slate-300">4</div>
-                            <div>
-                                <h4 class="font-bold text-slip-blue dark:text-blue-400">Divertissement & Humour (Viralité)</h4>
-                                <p class="text-sm">Newsjacking (actu/météo) et mèmes avec Poupette le chat.</p>
-                            </div>
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/Fz6QLDzd/Diapo-Slip-franc-ais-page-0009.jpg" alt="Slide 9" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 9</span>
                         </div>
                     </div>
-                    <p class="mt-4 italic border-t border-slate-100 dark:border-slate-700 pt-2">
-                        Visuellement : Équilibre Photos léchées (mode) / Reels imparfaits (authenticité).
-                    </p>
                 </div>
             </section>
 
              <!-- PARTIE 4 -->
-             <section id="part4" class="prompter-card bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
+             <section id="part4" class="prompter-card bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-2 h-full bg-slip-red"></div>
 
                 <div class="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
                     <div>
-                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 4 : Activation "Le Bon Coton"</h2>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 4 : Activation</h2>
                         <span class="inline-flex items-center gap-1 mt-1 text-slate-500 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 2 min 30</span>
                     </div>
-                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center">
+                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center hidden sm:block">
                         <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Slides</p>
                         <p class="text-xl font-bold text-slip-blue dark:text-blue-400">8, 10-12</p>
                     </div>
                 </div>
 
-                <div class="script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
-                    <p class="mb-4">"Campagne fil rouge d'un mois : <span class="highlight font-bold">Le Bon Coton</span>. Narration en 4 semaines :"</p>
-                    
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-6">
-                        <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
-                            <div class="text-xs font-bold text-gray-400 uppercase">Semaine 1</div>
-                            <div class="font-bold text-slip-blue dark:text-blue-400">Teasing</div>
-                            <div class="text-xs">Mystère, sons d'usine</div>
+                <div class="flex flex-col xl:flex-row gap-8">
+                    <div class="flex-1 script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 8 (LE BON COTON)</span>
                         </div>
-                        <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
-                            <div class="text-xs font-bold text-gray-400 uppercase">Semaine 2</div>
-                            <div class="font-bold text-slip-blue dark:text-blue-400">Reveal</div>
-                            <div class="text-xs">Lancement, Reels</div>
+                        <p class="mb-4">"Campagne fil rouge d'un mois : <span class="highlight font-bold">Le Bon Coton</span>. Narration en 4 semaines :"</p>
+                        
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-6">
+                            <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
+                                <div class="text-xs font-bold text-gray-400 uppercase">Semaine 1</div>
+                                <div class="font-bold text-slip-blue dark:text-blue-400">Teasing</div>
+                                <div class="text-xs">Mystère, sons d'usine</div>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
+                                <div class="text-xs font-bold text-gray-400 uppercase">Semaine 2</div>
+                                <div class="font-bold text-slip-blue dark:text-blue-400">Reveal</div>
+                                <div class="text-xs">Lancement, Reels</div>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
+                                <div class="text-xs font-bold text-gray-400 uppercase">Semaine 3</div>
+                                <div class="font-bold text-slip-blue dark:text-blue-400">Preuve</div>
+                                <div class="text-xs">UGC Clients</div>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
+                                <div class="text-xs font-bold text-gray-400 uppercase">Semaine 4</div>
+                                <div class="font-bold text-slip-blue dark:text-blue-400">Vente</div>
+                                <div class="text-xs">Live FAQ, Promos</div>
+                            </div>
                         </div>
-                        <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
-                            <div class="text-xs font-bold text-gray-400 uppercase">Semaine 3</div>
-                            <div class="font-bold text-slip-blue dark:text-blue-400">Preuve</div>
-                            <div class="text-xs">UGC Clients</div>
+
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 10 & 11 (INFLUENCE)</span>
                         </div>
-                        <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
-                            <div class="text-xs font-bold text-gray-400 uppercase">Semaine 4</div>
-                            <div class="font-bold text-slip-blue dark:text-blue-400">Vente</div>
-                            <div class="text-xs">Live FAQ, Promos</div>
+                        <p class="mb-4">"Amplification : Stratégie Influence (Budget 100k€). Règle : <span class="italic">'Authenticité avant Reach'</span>."</p>
+                        <ul class="list-disc ml-5 mb-4 text-sm">
+                            <li><strong>28 Micro-influenceurs</strong> (Confiance)</li>
+                            <li><strong>13 Moyens-influenceurs</strong> (Visibilité)</li>
+                        </ul>
+
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 12 (CASTING)</span>
                         </div>
+                        <p class="mb-2 font-bold">Casting des 3 profils types :</p>
+                        <div class="space-y-2 text-base">
+                            <p>🏋️ <span class="font-bold">Dorian Louvet (Sport) :</span> Ancien Koh-Lanta. Crash-test du boxer en sport intense. Prouver la technicité.</p>
+                            <p>🧠 <span class="font-bold">Ben Névert (Société) :</span> Masculinité moderne. Angle : "Bien dans sa tête, bien dans son slip". Émotionnel.</p>
+                            <p>🎨 <span class="font-bold">Romain Costa (Esthétisme) :</span> Architecte. Contenu visuel/ASMR. Cible premium urbaine.</p>
+                        </div>
+                        <p class="mt-4 text-sm text-slate-500">Légal : Mention "Collaboration commerciale" obligatoire.</p>
                     </div>
 
-                    <p class="mb-4">"Amplification : Stratégie Influence (Budget 100k€). Règle : <span class="italic">'Authenticité avant Reach'</span>."</p>
-                    <ul class="list-disc ml-5 mb-4 text-sm">
-                        <li><strong>28 Micro-influenceurs</strong> (Confiance)</li>
-                        <li><strong>13 Moyens-influenceurs</strong> (Visibilité)</li>
-                    </ul>
-
-                    <p class="mb-2 font-bold">Casting des 3 profils types :</p>
-                    <div class="space-y-2 text-base">
-                        <p>🏋️ <span class="font-bold">Dorian Louvet (Sport) :</span> Ancien Koh-Lanta. Crash-test du boxer en sport intense. Prouver la technicité.</p>
-                        <p>🧠 <span class="font-bold">Ben Névert (Société) :</span> Masculinité moderne. Angle : "Bien dans sa tête, bien dans son slip". Émotionnel.</p>
-                        <p>🎨 <span class="font-bold">Romain Costa (Esthétisme) :</span> Architecte. Contenu visuel/ASMR. Cible premium urbaine.</p>
+                    <!-- Slide Previews -->
+                    <div class="w-full xl:w-1/3 grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-1 gap-4">
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/HnNCyBnV/Diapo-Slip-franc-ais-page-0008.jpg" alt="Slide 8" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 8</span>
+                        </div>
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/3NqHvnN0/Diapo-Slip-franc-ais-page-0010.jpg" alt="Slide 10" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 10</span>
+                        </div>
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/prStFqrn/Diapo-Slip-franc-ais-page-0011.jpg" alt="Slide 11" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 11</span>
+                        </div>
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/0j4qwcjw/Diapo-Slip-franc-ais-page-0012.jpg" alt="Slide 12" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 12</span>
+                        </div>
                     </div>
-                    <p class="mt-4 text-sm text-slate-500">Légal : Mention "Collaboration commerciale" obligatoire.</p>
                 </div>
             </section>
 
             <!-- CONCLUSION -->
-            <section id="concl" class="prompter-card bg-slate-900 text-white p-8 rounded-2xl shadow-lg relative overflow-hidden">
+            <section id="concl" class="prompter-card bg-slate-900 text-white p-6 sm:p-8 rounded-2xl shadow-lg relative overflow-hidden">
                 
                 <div class="flex justify-between items-start mb-6 border-b border-slate-700 pb-4">
                     <div>
                         <h2 class="text-2xl font-bold">Conclusion & ROI</h2>
                         <span class="inline-flex items-center gap-1 mt-1 text-slate-400 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 1 min</span>
                     </div>
-                    <div class="bg-slate-800 px-4 py-2 rounded-lg text-center">
+                    <div class="bg-slate-800 px-4 py-2 rounded-lg text-center hidden sm:block">
                         <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">Slides</p>
-                        <p class="text-xl font-bold text-white">13 & 14</p>
+                        <p class="text-xl font-bold text-white">13-15</p>
                     </div>
                 </div>
 
-                <div class="script-text text-lg leading-relaxed">
-                    <p class="mb-4">
-                        "Pour terminer, le ROI. Investissement 100k€. Garantie : Saturation espace médiatique (41 Reels, 123 Stories). KPI Critique : <strong>Engagement global > 2%</strong>.
-                    </p>
-                    <p class="mb-4">
-                        En conclusion, Le Slip Français a l'histoire, le produit, les valeurs. Il manquait l'étincelle sociale.
-                        <br>Trois verbes : <span class="text-blue-400 font-bold">Réactiver, Humaniser, Amplifier.</span>
-                    </p>
-                    <p class="mt-8 text-xl font-bold text-center border-t border-slate-700 pt-6">
-                        "Nous sommes convaincus qu'avec ce plan, nous pouvons réveiller le géant. Et n'oubliez pas notre devise :
-                        <br><br>
-                        <span class="text-2xl text-blue-400">"Vous voulez changer le monde ?<br>Commencez par changer de slip."</span>
-                    </p>
-                    <p class="text-center mt-4 text-slate-400">Merci de votre attention.</p>
+                <div class="flex flex-col xl:flex-row gap-8">
+                    <div class="flex-1 script-text text-lg leading-relaxed">
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 13 (BUDGET)</span>
+                        </div>
+                        <p class="mb-4">
+                            "Pour terminer, le ROI. Investissement 100k€. Garantie : Saturation espace médiatique (41 Reels, 123 Stories). KPI Critique : <strong>Engagement global > 2%</strong>.
+                        </p>
+                        
+                        <div class="mb-4">
+                            <span class="slide-indicator">➡️ SLIDE 14 (CONCLUSION)</span>
+                        </div>
+                        <p class="mb-4">
+                            En conclusion, Le Slip Français a l'histoire, le produit, les valeurs. Il manquait l'étincelle sociale.
+                            <br>Trois verbes : <span class="text-blue-400 font-bold">Réactiver, Humaniser, Amplifier.</span>
+                        </p>
+                        <p class="mt-8 text-xl font-bold text-center border-t border-slate-700 pt-6">
+                            "Nous sommes convaincus qu'avec ce plan, nous pouvons réveiller le géant. Et n'oubliez pas notre devise :
+                            <br><br>
+                            <span class="text-2xl text-blue-400">"Vous voulez changer le monde ?<br>Commencez par changer de slip."</span>
+                        </p>
+                        <div class="mb-4 mt-6 text-center">
+                            <span class="slide-indicator">➡️ SLIDE 15 (MERCI)</span>
+                        </div>
+                        <p class="text-center mt-4 text-slate-400">Merci de votre attention.</p>
+                    </div>
+
+                    <!-- Slide Previews -->
+                    <div class="w-full xl:w-1/3 flex flex-col sm:flex-row xl:flex-col gap-4">
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/tJcHx2Jt/Diapo-Slip-franc-ais-page-0013.jpg" alt="Slide 13" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 13</span>
+                        </div>
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/D0NKXB05/Diapo-Slip-franc-ais-page-0014.jpg" alt="Slide 14" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 14</span>
+                        </div>
+                        <div class="group relative rounded-lg overflow-hidden border border-slate-600 shadow-md">
+                            <img src="https://i.postimg.cc/PJ7kw2JQ/Diapo-Slip-franc-ais-page-0015.jpg" alt="Slide 15" class="w-full h-auto">
+                            <span class="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">Slide 15</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 

@@ -1,462 +1,464 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oral - Le Slip Français</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slip: {
+                            blue: '#1e3a8a',
+                            red: '#dc2626',
+                            white: '#ffffff',
+                            dark: '#0f172a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        :root {
-            --lsf-blue: #1D2D50;
-            --lsf-red: #E6332A;
-            --lsf-white: #FFFFFF;
-        }
+        body { transition: background-color 0.3s, color 0.3s; }
+        .prompter-card { transition: transform 0.2s; }
+        .highlight { background-color: rgba(253, 224, 71, 0.3); padding: 0 4px; border-radius: 4px; }
+        .dark .highlight { background-color: rgba(253, 224, 71, 0.2); }
         
-        body {
-            font-family: 'Montserrat', sans-serif;
-            background-color: #F3F4F6;
-            color: #1f2937;
-            padding-bottom: 100px; /* Space for footer */
-        }
-
-        /* Smooth scrolling */
-        html {
-            scroll-behavior: smooth;
-        }
-
         /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--lsf-blue);
-            border-radius: 4px;
-        }
-
-        /* Typography improvements for reading */
-        .speaking-text {
-            font-size: 1.15rem;
-            line-height: 1.8;
-            color: #374151;
-        }
-        
-        .highlight {
-            background: linear-gradient(120deg, rgba(230, 51, 42, 0.1) 0%, rgba(230, 51, 42, 0.1) 100%);
-            border-bottom: 2px solid var(--lsf-red);
-            font-weight: 600;
-            color: #111;
-        }
-
-        .cue-card {
-            border-left: 6px solid var(--lsf-blue);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .cue-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-        }
-
-        .cue-card.active {
-            border-left-color: var(--lsf-red);
-            background-color: #ffffff;
-            border-right: 1px solid #e5e7eb;
-            border-top: 1px solid #e5e7eb;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        /* Timer Widget */
-        .timer-widget {
-            font-family: 'Roboto Mono', monospace;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        }
-
-        /* Progress Bar */
-        .progress-container {
-            width: 100%;
-            height: 6px;
-            background: #e5e7eb;
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 60;
-        }
-        .progress-bar {
-            height: 6px;
-            background: var(--lsf-red);
-            width: 0%;
-            transition: width 0.1s;
-        }
-
-        /* Slide Badge */
-        .slide-badge {
-            background-color: var(--lsf-blue);
-            color: white;
-            font-family: 'Roboto Mono', monospace;
-        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
     </style>
 </head>
-<body class="bg-gray-100 relative">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100 min-h-screen font-sans">
 
-    <!-- Progress Bar -->
-    <div class="progress-container">
-        <div class="progress-bar" id="progressBar"></div>
-    </div>
+    <!-- Fixed Header / Control Bar -->
+    <header class="fixed top-0 left-0 right-0 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 z-50 shadow-sm h-16 flex items-center justify-between px-4 lg:px-8">
+        <div class="flex items-center gap-3">
+            <div class="w-3 h-8 bg-slip-blue rounded-full"></div>
+            <div class="w-3 h-8 bg-white border border-slate-200 rounded-full"></div>
+            <div class="w-3 h-8 bg-slip-red rounded-full"></div>
+            <h1 class="text-lg font-bold hidden sm:block ml-2">Le Slip Français <span class="font-normal text-slate-500 dark:text-slate-400">| Oral Stratégie</span></h1>
+        </div>
 
-    <!-- Header / Nav -->
-    <header class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-gray-200 shadow-sm transition-all duration-300" id="mainHeader">
-        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-[#1D2D50] flex items-center justify-center text-white font-bold text-xs border-2 border-[#E6332A]">LSF</div>
-                <h1 class="font-bold text-gray-800 text-sm md:text-lg tracking-tight">Le Slip Français <span class="text-[#E6332A] font-normal">| Stratégie de Relance</span></h1>
-            </div>
+        <!-- Timer & Controls -->
+        <div class="flex items-center gap-4">
+            <div id="timer-display" class="font-mono text-xl font-bold text-slip-blue dark:text-blue-400 w-20 text-center">00:00</div>
+            <button onclick="toggleTimer()" id="timer-btn" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" title="Démarrer/Pause">
+                <i data-lucide="play" class="w-5 h-5"></i>
+            </button>
+            <button onclick="resetTimer()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors text-slate-400" title="Réinitialiser">
+                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+            </button>
             
-            <!-- Quick Nav (Desktop) -->
-            <nav class="hidden md:flex gap-4 text-xs font-semibold text-gray-500">
-                <a href="#intro" class="hover:text-[#1D2D50]">Intro</a>
-                <a href="#part1" class="hover:text-[#1D2D50]">Audit</a>
-                <a href="#part2" class="hover:text-[#1D2D50]">Strat</a>
-                <a href="#part3" class="hover:text-[#1D2D50]">Contenu</a>
-                <a href="#part4" class="hover:text-[#1D2D50]">Activ</a>
-                <a href="#part5" class="hover:text-[#1D2D50]">Conclu</a>
-            </nav>
+            <div class="h-6 w-px bg-slate-300 dark:bg-slate-600 mx-2"></div>
+
+            <button onclick="adjustFontSize(-1)" class="p-2 text-sm font-bold">A-</button>
+            <button onclick="adjustFontSize(1)" class="p-2 text-lg font-bold">A+</button>
+            
+            <button onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors ml-2">
+                <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+                <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+            </button>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="pt-24 px-4 pb-20 max-w-3xl mx-auto space-y-12">
+    <!-- Main Content Layout -->
+    <div class="pt-24 pb-20 px-4 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-        <!-- INTRO -->
-        <section id="intro" class="scroll-mt-24 group">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Introduction</span>
-                <span class="bg-gray-200 text-gray-600 px-2 py-1 rounded text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="clock" class="w-3 h-3"></i> 1 min 30
-                </span>
-            </div>
-            
-            <div class="cue-card bg-white p-6 rounded-r-xl shadow-sm relative overflow-hidden">
-                <div class="absolute top-4 right-4 slide-badge px-2 py-1 rounded text-xs">Slides 1 & 2</div>
+        <!-- Sidebar Navigation (Sticky) -->
+        <nav class="hidden lg:block lg:col-span-3 sticky top-24 h-[calc(100vh-8rem)] overflow-y-auto pr-4">
+            <ul class="space-y-3 text-sm font-medium text-slate-500 dark:text-slate-400">
+                <li><a href="#intro" class="nav-link block p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-l-4 border-transparent hover:border-slip-blue">Introduction</a></li>
+                <li><a href="#part1" class="nav-link block p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-l-4 border-transparent hover:border-slip-blue">Partie 1: Constat</a></li>
+                <li><a href="#part2" class="nav-link block p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-l-4 border-transparent hover:border-slip-blue">Partie 2: Stratégie</a></li>
+                <li><a href="#part3" class="nav-link block p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-l-4 border-transparent hover:border-slip-blue">Partie 3: Contenu</a></li>
+                <li><a href="#part4" class="nav-link block p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-l-4 border-transparent hover:border-slip-blue">Partie 4: Activation</a></li>
+                <li><a href="#concl" class="nav-link block p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-l-4 border-transparent hover:border-slip-blue">Conclusion</a></li>
+            </ul>
+        </nav>
+
+        <!-- Script Area -->
+        <main id="script-container" class="lg:col-span-9 space-y-12">
+
+            <!-- INTRO -->
+            <section id="intro" class="prompter-card bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden group">
+                <div class="absolute top-0 left-0 w-2 h-full bg-slip-blue"></div>
                 
-                <h2 class="text-2xl font-bold text-[#1D2D50] mb-4">Contexte et Mandat</h2>
+                <div class="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Introduction : Contexte et Mandat</h2>
+                        <span class="inline-flex items-center gap-1 mt-1 text-slate-500 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 1 min 30</span>
+                    </div>
+                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center">
+                        <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Slides</p>
+                        <p class="text-xl font-bold text-slip-blue dark:text-blue-400">1 & 2</p>
+                    </div>
+                </div>
+
+                <div class="script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                    <p class="mb-4">
+                        "Bonjour à tous. Le sujet qui nous rassemble aujourd'hui concerne une marque emblématique du paysage textile français : <span class="highlight font-semibold">Le Slip Français</span>. Fondée en 2011 par Guillaume Gibault, cette marque a réussi un pari fou : vendre des sous-vêtements 100% fabriqués en France, à un prix premium, face à la concurrence déloyale de la fast-fashion.
+                    </p>
+                    <p class="mb-4">
+                        Leur réussite repose sur trois piliers historiques :
+                    </p>
+                    <ul class="list-none space-y-2 mb-4 ml-4 pl-4 border-l-2 border-slate-200 dark:border-slate-600">
+                        <li>🔵 <span class="font-bold">Le Made in France :</span> Un engagement local fort contre la délocalisation.</li>
+                        <li>⚪ <span class="font-bold">Le Storytelling :</span> Un ton décalé, humoristique, qui a cassé les codes du secteur.</li>
+                        <li>🔴 <span class="font-bold">L'Agilité Digitale :</span> Ils ont été pionniers sur les réseaux sociaux.</li>
+                    </ul>
+                    <p class="mb-4">
+                        Aujourd'hui, nous nous positionnons comme l'agence mandatée pour structurer cette présence. Car si la marque possède déjà un univers fort et une grosse communauté, elle fait face à un essoufflement. Notre mission n'est pas de créer une présence, mais de la professionnaliser pour transformer la notoriété en business. <span class="highlight">Comment réveiller ce géant ?</span> C'est tout l'objet de notre présentation."
+                    </p>
+                </div>
+            </section>
+
+            <!-- PARTIE 1 -->
+            <section id="part1" class="prompter-card bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-slate-400"></div>
                 
-                <div class="speaking-text space-y-4">
-                    <p>Bonjour à tous.</p>
-                    <p>Le sujet qui nous rassemble aujourd'hui concerne une marque emblématique : <span class="highlight">Le Slip Français</span>. Fondée en 2011 par Guillaume Gibault, pari fou : sous-vêtements 100% Made in France, prix premium, face à la fast-fashion.</p>
+                <div class="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 1 : Le Constat (Audit)</h2>
+                        <span class="inline-flex items-center gap-1 mt-1 text-slate-500 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 2 min 30</span>
+                    </div>
+                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center">
+                        <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Slide</p>
+                        <p class="text-xl font-bold text-slip-blue dark:text-blue-400">3</p>
+                    </div>
+                </div>
+
+                <div class="script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                    <p class="mb-4">
+                        "Commençons par l'analyse de l'existant. Nous avons audité l'écosystème digital de la marque et le constat est sans appel : nous faisons face au paradoxe du <span class="font-bold text-red-600 dark:text-red-400">"Géant Endormi"</span>.
+                    </p>
                     
-                    <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-[#1D2D50]">
-                        <p class="text-sm font-bold text-[#1D2D50] mb-2 uppercase">Les 3 Piliers Historiques :</p>
-                        <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">
-                            <li><strong>Le Made in France :</strong> Engagement local fort.</li>
-                            <li><strong>Le Storytelling :</strong> Ton décalé, casse les codes.</li>
-                            <li><strong>L'Agilité Digitale :</strong> Pionniers sur les réseaux.</li>
+                    <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-slate-100 dark:border-slate-700 mb-4">
+                        <p class="mb-2"><strong class="text-slip-blue dark:text-blue-400">Premier point : L'analyse des chiffres.</strong> Le Slip Français domine en volume avec 136 000 abonnés sur Instagram. Cependant, l'engagement est dramatiquement bas : <span class="text-2xl font-bold text-red-500">0,06 %</span>. Pour vous donner un ordre d'idée, un compte est considéré comme 'bon' au-dessus de 1%. Nous en sommes très loin.</p>
+                        <p class="text-sm italic text-slate-500 mb-2">Comparatif concurrence :</p>
+                        <ul class="text-sm list-disc ml-5 space-y-1 text-slate-600 dark:text-slate-400">
+                            <li><strong>Garçon Français :</strong> 1,15 % engagement.</li>
+                            <li><strong>Eminence :</strong> 1,15 % également.</li>
                         </ul>
+                        <p class="mt-2 text-sm font-semibold">Cela prouve que notre audience est présente, mais passive. Nous avons perdu la conversation.</p>
                     </div>
 
-                    <p><strong>Notre constat :</strong> La marque a un univers fort mais s'essouffle. <br>
-                    <strong>Notre mission :</strong> Professionnaliser la présence pour <span class="highlight">transformer la notoriété en business</span>.</p>
-                    
-                    <p class="italic text-gray-500 border-l-2 border-gray-300 pl-3">"Comment réveiller ce géant ? C'est tout l'objet de notre présentation."</p>
+                    <p class="mb-4">
+                        <strong class="text-slip-blue dark:text-blue-400">Deuxième point : L'analyse des plateformes.</strong> Sur Instagram, la structure est bonne (Lien Linktree optimisé), mais le contenu génère peu d'interactions (76 likes moyenne/post). Sur TikTok, c'est encore plus flagrant : le compte existe, le taux d'engagement potentiel est excellent (2,50%), mais la régularité est inexistante. La dernière vidéo remonte à novembre 2024. C'est une opportunité manquée de toucher les jeunes.
+                    </p>
+                    <p class="mb-2 font-bold bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded border-l-4 border-yellow-400">
+                        Conclusion de l'audit : Le Slip Français gagne en notoriété, mais perd en proximité. Le public s'est lassé d'un discours banalisé. Il faut réinjecter de la vie.
+                    </p>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- PART 1 -->
-        <section id="part1" class="scroll-mt-24 group">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Partie 1 - Constat</span>
-                <span class="bg-gray-200 text-gray-600 px-2 py-1 rounded text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="clock" class="w-3 h-3"></i> 2 min 30
-                </span>
-            </div>
+            <!-- PARTIE 2 -->
+            <section id="part2" class="prompter-card bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-slip-blue"></div>
 
-            <div class="cue-card bg-white p-6 rounded-r-xl shadow-sm relative">
-                <div class="absolute top-4 right-4 slide-badge px-2 py-1 rounded text-xs">Slide 3</div>
-                
-                <h2 class="text-2xl font-bold text-[#1D2D50] mb-4">L'Audit : Le Géant Endormi</h2>
+                <div class="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 2 : Stratégie & Identité</h2>
+                        <span class="inline-flex items-center gap-1 mt-1 text-slate-500 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 1 min 30</span>
+                    </div>
+                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center">
+                        <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Slides</p>
+                        <p class="text-xl font-bold text-slip-blue dark:text-blue-400">4, 6, 7</p>
+                    </div>
+                </div>
 
-                <div class="speaking-text space-y-4">
-                    <p>Audit de l'écosystème digital. Le constat est sans appel : <span class="highlight text-red-600">Paradoxe du Géant Endormi</span>.</p>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
-                        <div class="bg-gray-50 p-3 rounded border border-gray-200">
-                            <h4 class="font-bold text-[#1D2D50] text-sm mb-1">Point 1 : Les Chiffres</h4>
-                            <ul class="text-sm text-gray-600 space-y-1">
-                                <li>• 136k abonnés (Top volume)</li>
-                                <li>• <span class="text-red-500 font-bold">0,06% engagement</span> (Cata)</li>
-                                <li>• <em>Concurrents > 1.15%</em></li>
-                            </ul>
+                <div class="script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                    <p class="mb-4">
+                        "Face à ce constat, nous avons établi une stratégie claire avec des objectifs SMART à 3 mois :"
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded border border-blue-100 dark:border-blue-800">
+                            <h4 class="font-bold text-blue-700 dark:text-blue-400">Notoriété</h4>
+                            <p class="text-sm">+15% d'impressions (Cible 18-35 ans).</p>
                         </div>
-                        <div class="bg-gray-50 p-3 rounded border border-gray-200">
-                            <h4 class="font-bold text-[#1D2D50] text-sm mb-1">Point 2 : Les Plateformes</h4>
-                            <ul class="text-sm text-gray-600 space-y-1">
-                                <li>• Insta : 76 likes/post (trop peu)</li>
-                                <li>• TikTok : Potentiel 2.5% mais...</li>
-                                <li>• <span class="text-red-500 font-bold">Dernière vidéo : Nov 2024</span></li>
-                            </ul>
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded border border-blue-100 dark:border-blue-800">
+                            <h4 class="font-bold text-blue-700 dark:text-blue-400">Engagement</h4>
+                            <p class="text-sm">+0,5 pt. Réduire dépendance Ads.</p>
+                        </div>
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded border border-blue-100 dark:border-blue-800">
+                            <h4 class="font-bold text-blue-700 dark:text-blue-400">Conversion</h4>
+                            <p class="text-sm">+10% de trafic vers e-commerce.</p>
                         </div>
                     </div>
 
-                    <p><strong>Conclusion :</strong> Le Slip gagne en notoriété mais perd en proximité. Le discours "révolutionnaire" d'il y a 10 ans est banalisé. <span class="highlight">Il faut réinjecter de la vie.</span></p>
+                    <p class="mb-4">
+                        Pour atteindre ces chiffres, nous faisons évoluer la DA vers le concept du <span class="highlight font-bold">"Patriote Moderne"</span>.
+                    </p>
+                    <ul class="list-none space-y-3 mb-4">
+                        <li class="flex gap-2">
+                            <span class="font-bold text-slate-900 dark:text-white min-w-[100px]">Sur le fond :</span>
+                            <span>On bannit le jargon. Tutoiement, émojis, autodérision. Mantra : "Sérieux dans la fabrication, pas sérieux dans le ton".</span>
+                        </li>
+                        <li class="flex gap-2">
+                            <span class="font-bold text-slate-900 dark:text-white min-w-[100px]">Sur la forme :</span>
+                            <span>Bleu-Blanc-Rouge esthétique, pas kitsch.</span>
+                        </li>
+                        <li class="flex gap-2">
+                            <span class="font-bold text-slate-900 dark:text-white min-w-[100px]">Incarnation :</span>
+                            <span>Founder Generated Content. Guillaume Gibault doit mouiller le maillot face caméra.</span>
+                        </li>
+                    </ul>
+                    <p>
+                        Enfin, on spécialise nos plateformes : <strong>Instagram = Vitrine</strong> (Beau & Achat), <strong>TikTok = Laboratoire</strong> (Humour & Viralité).
+                    </p>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- PART 2 -->
-        <section id="part2" class="scroll-mt-24 group">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Partie 2 - Stratégie</span>
-                <span class="bg-gray-200 text-gray-600 px-2 py-1 rounded text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="clock" class="w-3 h-3"></i> 1 min 30
-                </span>
-            </div>
+            <!-- PARTIE 3 -->
+            <section id="part3" class="prompter-card bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-slate-400"></div>
 
-            <div class="cue-card bg-white p-6 rounded-r-xl shadow-sm relative">
-                <div class="absolute top-4 right-4 slide-badge px-2 py-1 rounded text-xs">Slides 4, 6, 7</div>
-                
-                <h2 class="text-2xl font-bold text-[#1D2D50] mb-4">Objectifs & Identité</h2>
+                <div class="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 3 : Contenu (4 Piliers)</h2>
+                        <span class="inline-flex items-center gap-1 mt-1 text-slate-500 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 2 min</span>
+                    </div>
+                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center">
+                        <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Slides</p>
+                        <p class="text-xl font-bold text-slip-blue dark:text-blue-400">5 & 9</p>
+                    </div>
+                </div>
 
-                <div class="speaking-text space-y-4">
-                    <p>Stratégie claire, Objectifs SMART à 3 mois :</p>
-                    <ul class="list-none space-y-2 mb-4">
-                        <li class="flex items-center gap-2"><span class="text-green-600 font-bold">↑ 15%</span> Notoriété (Cible 18-35 ans)</li>
-                        <li class="flex items-center gap-2"><span class="text-green-600 font-bold">↑ 0.5 pt</span> Engagement (Réduire dépendance Ads)</li>
-                        <li class="flex items-center gap-2"><span class="text-green-600 font-bold">↑ 10%</span> Conversion (Social Commerce)</li>
+                <div class="script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                    <p class="mb-4">"Pour nourrir ces plateformes, 4 piliers éditoriaux précis :"</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex gap-4">
+                            <div class="font-bold text-2xl text-slate-300">1</div>
+                            <div>
+                                <h4 class="font-bold text-slip-blue dark:text-blue-400">Savoir-Faire & Transparence (Réassurance)</h4>
+                                <p class="text-sm">Arme anti-fast fashion. Vidéos ASMR bruits ciseaux/machines. Montrer le "vrai" prix.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="font-bold text-2xl text-slate-300">2</div>
+                            <div>
+                                <h4 class="font-bold text-slip-blue dark:text-blue-400">Produit & Usage (Vente)</h4>
+                                <p class="text-sm">Lever les freins. Vidéos "Crash Test" (tirer sur l'élastique) et guides de tailles drôles ("Après raclette = L").</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="font-bold text-2xl text-slate-300">3</div>
+                            <div>
+                                <h4 class="font-bold text-slip-blue dark:text-blue-400">Innovation & Engagement (Éducation)</h4>
+                                <p class="text-sm">Co-création. Sondages en story pour choix motifs. Impliquer la communauté.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="font-bold text-2xl text-slate-300">4</div>
+                            <div>
+                                <h4 class="font-bold text-slip-blue dark:text-blue-400">Divertissement & Humour (Viralité)</h4>
+                                <p class="text-sm">Newsjacking (actu/météo) et mèmes avec Poupette le chat.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mt-4 italic border-t border-slate-100 dark:border-slate-700 pt-2">
+                        Visuellement : Équilibre Photos léchées (mode) / Reels imparfaits (authenticité).
+                    </p>
+                </div>
+            </section>
+
+             <!-- PARTIE 4 -->
+             <section id="part4" class="prompter-card bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-slip-red"></div>
+
+                <div class="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-slate-700 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Partie 4 : Activation "Le Bon Coton"</h2>
+                        <span class="inline-flex items-center gap-1 mt-1 text-slate-500 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 2 min 30</span>
+                    </div>
+                    <div class="bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg text-center">
+                        <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Slides</p>
+                        <p class="text-xl font-bold text-slip-blue dark:text-blue-400">8, 10-12</p>
+                    </div>
+                </div>
+
+                <div class="script-text text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                    <p class="mb-4">"Campagne fil rouge d'un mois : <span class="highlight font-bold">Le Bon Coton</span>. Narration en 4 semaines :"</p>
+                    
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-6">
+                        <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
+                            <div class="text-xs font-bold text-gray-400 uppercase">Semaine 1</div>
+                            <div class="font-bold text-slip-blue dark:text-blue-400">Teasing</div>
+                            <div class="text-xs">Mystère, sons d'usine</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
+                            <div class="text-xs font-bold text-gray-400 uppercase">Semaine 2</div>
+                            <div class="font-bold text-slip-blue dark:text-blue-400">Reveal</div>
+                            <div class="text-xs">Lancement, Reels</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
+                            <div class="text-xs font-bold text-gray-400 uppercase">Semaine 3</div>
+                            <div class="font-bold text-slip-blue dark:text-blue-400">Preuve</div>
+                            <div class="text-xs">UGC Clients</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-700 p-2 rounded text-center">
+                            <div class="text-xs font-bold text-gray-400 uppercase">Semaine 4</div>
+                            <div class="font-bold text-slip-blue dark:text-blue-400">Vente</div>
+                            <div class="text-xs">Live FAQ, Promos</div>
+                        </div>
+                    </div>
+
+                    <p class="mb-4">"Amplification : Stratégie Influence (Budget 100k€). Règle : <span class="italic">'Authenticité avant Reach'</span>."</p>
+                    <ul class="list-disc ml-5 mb-4 text-sm">
+                        <li><strong>28 Micro-influenceurs</strong> (Confiance)</li>
+                        <li><strong>13 Moyens-influenceurs</strong> (Visibilité)</li>
                     </ul>
 
-                    <h3 class="font-bold text-[#E6332A] uppercase text-sm mt-6">Nouvelle DA : Le Patriote Moderne</h3>
-                    <p>
-                        <strong>Le Fond :</strong> Plus de jargon. Tutoiement, émojis, autodérision. <br>
-                        <em>Mantra : "Sérieux dans la fabrication, pas sérieux dans le ton".</em>
-                    </p>
-                    <p>
-                        <strong>La Forme :</strong> Bleu-Blanc-Rouge mais esthétique, pas kitsch.
-                    </p>
-                    <p>
-                        <strong>L'Incarnation :</strong> Founder Generated Content. Guillaume Gibault doit mouiller le maillot (Avantage vs Zara).
-                    </p>
-                    <div class="flex gap-2 mt-2">
-                        <span class="bg-pink-100 text-pink-800 text-xs px-2 py-1 rounded font-bold">Insta = Vitrine</span>
-                        <span class="bg-black text-white text-xs px-2 py-1 rounded font-bold">TikTok = Labo Viral</span>
+                    <p class="mb-2 font-bold">Casting des 3 profils types :</p>
+                    <div class="space-y-2 text-base">
+                        <p>🏋️ <span class="font-bold">Dorian Louvet (Sport) :</span> Ancien Koh-Lanta. Crash-test du boxer en sport intense. Prouver la technicité.</p>
+                        <p>🧠 <span class="font-bold">Ben Névert (Société) :</span> Masculinité moderne. Angle : "Bien dans sa tête, bien dans son slip". Émotionnel.</p>
+                        <p>🎨 <span class="font-bold">Romain Costa (Esthétisme) :</span> Architecte. Contenu visuel/ASMR. Cible premium urbaine.</p>
                     </div>
+                    <p class="mt-4 text-sm text-slate-500">Légal : Mention "Collaboration commerciale" obligatoire.</p>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- PART 3 -->
-        <section id="part3" class="scroll-mt-24 group">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Partie 3 - Contenu</span>
-                <span class="bg-gray-200 text-gray-600 px-2 py-1 rounded text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="clock" class="w-3 h-3"></i> 2 min
-                </span>
-            </div>
-
-            <div class="cue-card bg-white p-6 rounded-r-xl shadow-sm relative">
-                <div class="absolute top-4 right-4 slide-badge px-2 py-1 rounded text-xs">Slides 5 & 9</div>
+            <!-- CONCLUSION -->
+            <section id="concl" class="prompter-card bg-slate-900 text-white p-8 rounded-2xl shadow-lg relative overflow-hidden">
                 
-                <h2 class="text-2xl font-bold text-[#1D2D50] mb-4">Les 4 Piliers Éditoriaux</h2>
-
-                <div class="speaking-text space-y-4">
-                    <div class="grid grid-cols-1 gap-3">
-                        <div class="p-3 border-l-4 border-blue-800 bg-blue-50">
-                            <strong>1. Savoir-Faire (Réassurance) :</strong><br>
-                            Arme anti-fast fashion. Vidéos ASMR (bruit ciseaux, machines). Le "vrai" prix.
-                        </div>
-                        <div class="p-3 border-l-4 border-blue-600 bg-white shadow-sm">
-                            <strong>2. Produit & Usage (Vente) :</strong><br>
-                            Lever les freins. Vidéos "Crash Test" (élastique) et guides tailles drôles ("Raclette = taille L").
-                        </div>
-                        <div class="p-3 border-l-4 border-red-500 bg-red-50">
-                            <strong>3. Innovation (Éducation) :</strong><br>
-                            Co-création. Sondages pour motifs. Impliquer la communauté.
-                        </div>
-                        <div class="p-3 border-l-4 border-red-700 bg-white shadow-sm">
-                            <strong>4. Divertissement (Viralité) :</strong><br>
-                            Newsjacking (Actu/Météo). Mascotte Poupette le chat (Mèmes).
-                        </div>
+                <div class="flex justify-between items-start mb-6 border-b border-slate-700 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold">Conclusion & ROI</h2>
+                        <span class="inline-flex items-center gap-1 mt-1 text-slate-400 text-sm"><i data-lucide="clock" class="w-4 h-4"></i> 1 min</span>
                     </div>
-                    
-                    <p class="mt-4"><span class="highlight">Visuel :</span> Alterner photos léchées (crédibilité mode) et Reels spontanés (authenticité algorithme).</p>
+                    <div class="bg-slate-800 px-4 py-2 rounded-lg text-center">
+                        <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">Slides</p>
+                        <p class="text-xl font-bold text-white">13 & 14</p>
+                    </div>
                 </div>
-            </div>
-        </section>
 
-        <!-- PART 4 -->
-        <section id="part4" class="scroll-mt-24 group">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Partie 4 - Activation</span>
-                <span class="bg-gray-200 text-gray-600 px-2 py-1 rounded text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="clock" class="w-3 h-3"></i> 2 min 30
-                </span>
-            </div>
-
-            <div class="cue-card bg-white p-6 rounded-r-xl shadow-sm relative">
-                <div class="absolute top-4 right-4 slide-badge px-2 py-1 rounded text-xs">Slides 8, 10-12</div>
-                
-                <h2 class="text-2xl font-bold text-[#1D2D50] mb-4">Campagne "Le Bon Coton"</h2>
-
-                <div class="speaking-text space-y-4">
-                    <p>Campagne fil rouge (1 mois) :</p>
-                    <div class="flex flex-wrap gap-2 text-sm mb-4">
-                        <span class="bg-gray-100 px-2 py-1 rounded">S1: Teasing (Sons)</span>
-                        <span class="bg-gray-100 px-2 py-1 rounded">S2: Reveal (Reels)</span>
-                        <span class="bg-gray-100 px-2 py-1 rounded">S3: Preuve (UGC)</span>
-                        <span class="bg-gray-100 px-2 py-1 rounded border border-red-200 text-red-600 font-bold">S4: Conversion (Promo/Live)</span>
-                    </div>
-
-                    <h3 class="font-bold text-[#E6332A] uppercase text-sm">Stratégie Influence (100k€)</h3>
-                    <p class="text-sm italic mb-2">"Authenticité avant Reach"</p>
-                    
-                    <ul class="list-disc list-inside space-y-1 mb-4">
-                        <li><strong>50/50 :</strong> 28 Micro (Confiance) / 13 Moyens (Visibilité).</li>
-                    </ul>
-
-                    <div class="bg-indigo-50 p-3 rounded-lg">
-                        <p class="text-xs uppercase font-bold text-indigo-900 mb-2">Casting 3 Profils :</p>
-                        <ol class="list-decimal list-inside text-sm space-y-2">
-                            <li><strong>Dorian Louvet (Sport) :</strong> Crash-test boxer, technicité.</li>
-                            <li><strong>Ben Névert (Société) :</strong> "Bien dans son slip", émotionnel.</li>
-                            <li><strong>Romain Costa (Esthétique) :</strong> Visuel premium, cible urbaine.</li>
-                        </ol>
-                    </div>
-                    <p class="text-xs mt-2 text-gray-500">Légal : Transparence totale "Collaboration commerciale".</p>
+                <div class="script-text text-lg leading-relaxed">
+                    <p class="mb-4">
+                        "Pour terminer, le ROI. Investissement 100k€. Garantie : Saturation espace médiatique (41 Reels, 123 Stories). KPI Critique : <strong>Engagement global > 2%</strong>.
+                    </p>
+                    <p class="mb-4">
+                        En conclusion, Le Slip Français a l'histoire, le produit, les valeurs. Il manquait l'étincelle sociale.
+                        <br>Trois verbes : <span class="text-blue-400 font-bold">Réactiver, Humaniser, Amplifier.</span>
+                    </p>
+                    <p class="mt-8 text-xl font-bold text-center border-t border-slate-700 pt-6">
+                        "Nous sommes convaincus qu'avec ce plan, nous pouvons réveiller le géant. Et n'oubliez pas notre devise :
+                        <br><br>
+                        <span class="text-2xl text-blue-400">"Vous voulez changer le monde ?<br>Commencez par changer de slip."</span>
+                    </p>
+                    <p class="text-center mt-4 text-slate-400">Merci de votre attention.</p>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- PART 5 -->
-        <section id="part5" class="scroll-mt-24 group">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Conclusion</span>
-                <span class="bg-gray-200 text-gray-600 px-2 py-1 rounded text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="clock" class="w-3 h-3"></i> 1 min
-                </span>
-            </div>
-
-            <div class="cue-card bg-white p-6 rounded-r-xl shadow-sm relative border-l-4 border-green-500">
-                <div class="absolute top-4 right-4 slide-badge px-2 py-1 rounded text-xs bg-green-600">Slides 13 & 14</div>
-                
-                <h2 class="text-2xl font-bold text-[#1D2D50] mb-4">Budget & Vision</h2>
-
-                <div class="speaking-text space-y-4">
-                    <p><strong>ROI :</strong> 100k€ investis = Saturation médiatique.</p>
-                    <p>Production massive : 41 Reels, 123 Stories. <br>
-                    <span class="highlight">KPI Critique : Engagement > 2%.</span></p>
-
-                    <p class="mt-4"><strong>Le mot de la fin :</strong><br>
-                    Le Slip a tout : histoire, produit, valeurs. Il manquait l'étincelle sociale.</p>
-                    
-                    <div class="flex flex-col items-center justify-center mt-6 mb-2 p-4 bg-gray-50 rounded-xl border border-dashed border-gray-300">
-                        <p class="font-bold text-[#1D2D50] text-center text-lg italic">
-                            "Vous voulez changer le monde ?<br>Commencez par changer de slip."
-                        </p>
-                    </div>
-                    
-                    <p class="text-center font-bold text-gray-400 text-sm">MERCI.</p>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Floating Timer Widget -->
-    <div class="fixed bottom-6 right-6 z-50">
-        <div class="timer-widget bg-[#1D2D50] text-white rounded-full px-6 py-3 flex items-center gap-4 shadow-2xl hover:scale-105 transition-transform cursor-pointer" id="timerBtn">
-            <div class="flex flex-col">
-                <span class="text-[10px] uppercase text-gray-400 font-bold tracking-widest">Chrono</span>
-                <span id="timerDisplay" class="text-2xl font-bold leading-none">00:00</span>
-            </div>
-            <div id="playIcon">
-                <i data-lucide="play" class="w-6 h-6 text-[#E6332A]"></i>
-            </div>
-        </div>
-        <div class="text-center mt-2">
-            <button onclick="resetTimer()" class="text-xs text-gray-500 underline hover:text-gray-800">Reset</button>
-        </div>
+        </main>
     </div>
 
-    <script>
-        // Initialize Icons
-        lucide.createIcons();
+    <!-- Scroll to Top Button -->
+    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="fixed bottom-8 right-8 bg-slate-900 dark:bg-white text-white dark:text-slate-900 p-3 rounded-full shadow-lg hover:opacity-90 transition-opacity z-40">
+        <i data-lucide="arrow-up" class="w-5 h-5"></i>
+    </button>
 
-        // Progress Bar Logic
-        window.onscroll = function() {
-            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            let scrolled = (winScroll / height) * 100;
-            document.getElementById("progressBar").style.width = scrolled + "%";
-            
-            // Highlight active cue card
-            const sections = document.querySelectorAll('section');
-            sections.forEach(sec => {
-                const card = sec.querySelector('.cue-card');
-                const top = sec.offsetTop - 150;
-                const bottom = top + sec.offsetHeight;
-                if (winScroll >= top && winScroll < bottom) {
-                    card.classList.add('active');
-                    // Optional: scale up slightly
-                    card.style.transform = "scale(1.02)";
-                } else {
-                    card.classList.remove('active');
-                    card.style.transform = "scale(1)";
-                }
-            });
-        };
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
 
         // Timer Logic
         let timerInterval;
         let seconds = 0;
         let isRunning = false;
-        const timerDisplay = document.getElementById('timerDisplay');
-        const timerBtn = document.getElementById('timerBtn');
-        const playIconDiv = document.getElementById('playIcon');
+        const timerDisplay = document.getElementById('timer-display');
+        const timerBtn = document.getElementById('timer-btn');
+        const timerIcon = timerBtn.querySelector('i');
 
         function updateTimer() {
             seconds++;
-            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
-            const secs = (seconds % 60).toString().padStart(2, '0');
-            timerDisplay.textContent = `${mins}:${secs}`;
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            timerDisplay.textContent = 
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
             
-            // Visual warning at 10 mins
-            if (seconds >= 600) {
-                timerDisplay.style.color = '#E6332A'; // Red
-            }
+            // Visual warning after 10 mins (example)
+            if(mins >= 10) timerDisplay.classList.add('text-red-500');
         }
 
         function toggleTimer() {
             if (isRunning) {
                 clearInterval(timerInterval);
-                playIconDiv.innerHTML = '<i data-lucide="play" class="w-6 h-6 text-[#E6332A]"></i>';
-                lucide.createIcons();
-                timerBtn.classList.remove('ring-4', 'ring-red-500/30');
+                timerIcon.setAttribute('data-lucide', 'play');
             } else {
                 timerInterval = setInterval(updateTimer, 1000);
-                playIconDiv.innerHTML = '<i data-lucide="pause" class="w-6 h-6 text-white"></i>';
-                lucide.createIcons();
-                timerBtn.classList.add('ring-4', 'ring-red-500/30');
+                timerIcon.setAttribute('data-lucide', 'pause');
             }
             isRunning = !isRunning;
+            lucide.createIcons();
         }
 
         function resetTimer() {
             clearInterval(timerInterval);
-            isRunning = false;
             seconds = 0;
+            isRunning = false;
             timerDisplay.textContent = "00:00";
-            timerDisplay.style.color = 'white';
-            playIconDiv.innerHTML = '<i data-lucide="play" class="w-6 h-6 text-[#E6332A]"></i>';
+            timerDisplay.classList.remove('text-red-500');
+            timerIcon.setAttribute('data-lucide', 'play');
             lucide.createIcons();
-            timerBtn.classList.remove('ring-4', 'ring-red-500/30');
         }
 
-        timerBtn.addEventListener('click', toggleTimer);
+        // Font Size Logic
+        let currentFontSize = 18; // base px
+        function adjustFontSize(change) {
+            currentFontSize += change;
+            if (currentFontSize < 14) currentFontSize = 14;
+            if (currentFontSize > 28) currentFontSize = 28;
+            
+            const textElements = document.querySelectorAll('.script-text');
+            textElements.forEach(el => {
+                el.style.fontSize = `${currentFontSize}px`;
+            });
+        }
 
+        // Dark Mode Logic
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Highlight Active Nav
+        const observerOptions = {
+            root: null,
+            rootMargin: '-20% 0px -60% 0px',
+            threshold: 0
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const id = entry.target.getAttribute('id');
+                const navLink = document.querySelector(`.nav-link[href="#${id}"]`);
+                
+                if (entry.isIntersecting) {
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.classList.remove('border-slip-blue', 'text-slip-blue', 'bg-slate-50', 'dark:bg-slate-800');
+                        link.classList.add('border-transparent');
+                    });
+                    navLink.classList.remove('border-transparent');
+                    navLink.classList.add('border-slip-blue', 'text-slip-blue', 'bg-slate-50', 'dark:bg-slate-800');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach((section) => {
+            observer.observe(section);
+        });
     </script>
 </body>
 </html>
